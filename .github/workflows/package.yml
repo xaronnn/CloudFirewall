@@ -1,0 +1,24 @@
+name: Package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: curl
+          tools: composer:v2
+          coverage: none
+      - name: Install a clean distribution as a dependency
+        run: |
+          mkdir -p "$RUNNER_TEMP/cloudfirewall" "$RUNNER_TEMP/consumer"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/cloudfirewall"
+          cd "$RUNNER_TEMP/consumer"
+          composer init --name=local/consumer --no-interaction
+          composer config repositories.local path "$RUNNER_TEMP/cloudfirewall"
+          composer require 'xaron/cloud-firewall:*@dev' --no-interaction
+          php -r 'require "vendor/autoload.php"; $fw = new CF\CloudFirewall(); if ($fw->inspectInput(["hello"]) !== []) exit(1);'
