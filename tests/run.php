@@ -113,7 +113,7 @@ check($fw->clientIp() === '2001:db8::2', 'IPv6 proxy');
 unset($_SERVER['HTTP_CF_CONNECTING_IP']);
 raises(UnexpectedValueException::class, fn() => $fw->clientIp());
 raises(InvalidArgumentException::class, fn() => $fw->trustCloudflare(['0.0.0.0/0']));
-check($fw->inspectInput(["O'Connor", 'community union', 'onion', '<3']) === [], 'Ordinary text');
+check($fw->inspectInput(["O'Connor", 'community union', 'union selection', 'onion', '<3']) === [], 'Ordinary text');
 check($fw->inspectInput([['<b>formatted</b>'], ['SELECT * FROM']]) === ['XSS', 'SQL'], 'Nested input');
 foreach (['_GET', '_POST', '_COOKIE'] as $source) {
     $GLOBALS[$source] = ['nested' => ['<b>markup</b>', 'SELECT * FROM']];
@@ -128,6 +128,10 @@ $api->throwOnBlock();
 $_POST = ['message' => '<b>message</b>'];
 raises(RequestBlocked::class, fn() => $api->xssInjectionBlock());
 check($api->requests === [], 'No implicit ban');
+$_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+$api->response = [200, '{"success":true}'];
+raises(RequestBlocked::class, fn() => $api->xssInjectionBlock(ban: true));
+check(count($api->requests) === 1, 'Explicit remote block via test transport');
 $_POST = [];
 $state = [];
 foreach ([10 => 0, 11 => 0] as $time => $expected) {

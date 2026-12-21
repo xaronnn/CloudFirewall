@@ -24,7 +24,7 @@ CloudFirewall gives PHP applications local input checks, session rate limiting a
 Requires PHP 8.5 or 8.6, Composer 2 and the curl, filter and session extensions. No third-party PHP runtime packages.
 
 ```sh
-composer require xaron/cloud-firewall:^2.0
+composer require "xaron/cloud-firewall:^2.0"
 ```
 
 For a source checkout, run `composer install` and then `php examples.php`. The example runs offline and makes no changes to your Cloudflare account.
@@ -44,7 +44,7 @@ $signals = $firewall->inspectInput(['comment' => '<b>Hello</b>']);
 // ['XSS'] because this field contains HTML
 ```
 
-A match is a policy signal. Legitimate HTML, technical articles and SQL examples can trigger it. Scope enforcement to appropriate routes. Use parameterized queries and context-specific output encoding regardless of the results.
+A match is a policy signal. Legitimate HTML, technical articles and SQL examples can trigger it. Scope enforcement to appropriate routes. Use [parameterized queries](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html) and [context-specific output encoding](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) regardless of the results.
 
 ### Enforce a policy
 
@@ -147,7 +147,7 @@ $firewall->trustCloudflare($ranges);
 $address = $firewall->clientIp();
 ```
 
-Only trusted peers can supply the header. A missing or invalid visitor address from a trusted peer raises an exception. If your web server already restores the visitor IP, keep the default. Review multi-proxy deployments separately.
+Only headers received from configured peers are used. A missing or invalid visitor address from a trusted peer raises an exception. If your web server already restores the visitor IP, keep the default. Review multi-proxy deployments separately.
 
 > [!WARNING]
 > Passing `ban: true` to an enforcement method requests a persistent Cloudflare IP block. Verify client IP handling first. Shared addresses can affect multiple visitors. A failed remote ban does not cancel the local denial. The session cooldown does not expire a Cloudflare rule.
@@ -160,7 +160,7 @@ Only trusted peers can supply the header. A missing or invalid visitor address f
 4. Review the new local-only defaults. For the old substring checks, call `$firewall->legacySignatures()` before inspection. These additional checks can flag ordinary apostrophes and words.
 5. Handle API exceptions and HTTP 429. Check proxy settings before enabling session binding.
 
-The [WHMCS archive from the old release](https://github.com/xaronnn/CloudFirewall/tree/0.1.4.6) is maintained separately from the Composer package. Its PHP 8.5 and 8.6 compatibility has not been verified.
+The [legacy WHMCS archive](https://github.com/xaronnn/CloudFirewall/blob/master/CloudFirewallWHMCS.rar) is separate from the Composer package. Its PHP 8.5 and 8.6 compatibility has not been verified.
 
 ## Development
 

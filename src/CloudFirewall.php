@@ -110,7 +110,10 @@ class CloudFirewall extends CloudflareApi
             return $value !== strip_tags($value)
                 || preg_match('~(?:javascript\s*:|document\.cookie\b|on(?:error|load|click|mouseover)\s*=|<\s*(?:script|svg|iframe|img)\b)~i', $value) !== 0;
         }
-        return preg_match('~\b(?:union\s+(?:all\s+)?select|select\s+(?:\*\s+)?from|(?:drop|truncate)\s+table|insert\s+into|update\s+\w+\s+set|unhex\s*\(\s*hex\s*\()~i', $value) !== 0;
+        $pattern = '~\b(?:union\s+(?:all\s+)?select\b|select\s+(?:\*\s+)?from\b'
+            . '|(?:drop|truncate)\s+table\b|insert\s+into\b|update\s+\w+\s+set\b'
+            . '|unhex\s*\(\s*hex\s*\()~i';
+        return preg_match($pattern, $value) !== 0;
     }
 
     private function inspect(string $type, bool $ban): void
