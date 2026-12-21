@@ -1,3 +1,7 @@
 /vendor/
 /CloudFirewallWHMCS.rar
 /versions.json
+/composer.lock
+.env
+.env.*
+!.env.example

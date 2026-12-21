@@ -1,9 +1,19 @@
 {
     "name": "xaron/cloud-firewall",
     "type": "library",
-    "description": "Protect your website against bots/spam/flood as using Cloudflare service.",
-    "keywords": ["php", "cloudflare", "ddos", "block", "firewall", "sql", "injection", "xss", "flood", "protection"],
-    "homepage": "https://xaron.us",
+    "description": "PHP request filtering and session rate limiting with Cloudflare API v4, IPv4 and IPv6 access rules and Under Attack mode.",
+    "keywords": [
+        "php",
+        "cloudflare",
+        "cloudflare-api",
+        "firewall",
+        "rate-limiting",
+        "request-filtering",
+        "ipv6",
+        "xss",
+        "sql-injection"
+    ],
+    "homepage": "https://github.com/xaronnn/CloudFirewall",
     "license": "MIT",
     "authors": [
         {
@@ -14,11 +24,17 @@
         }
     ],
     "require": {
-        "php": "^7.1"
+        "php": "^8.5",
+        "ext-curl": "*",
+        "ext-session": "*",
+        "ext-filter": "*"
     },
     "autoload": {
         "psr-4": {
             "CF\\": "src"
         }
+    },
+    "scripts": {
+        "test": "@php -d error_reporting=-1 tests/run.php"
     }
 }
