@@ -1,4 +1,4 @@
-# CloudFirewall · PHP request filtering and Cloudflare API v4
+# CloudFirewall · PHP rate limiting and Cloudflare API v4
 
 [![PHP tests](https://github.com/xaronnn/CloudFirewall/actions/workflows/test.yml/badge.svg)](https://github.com/xaronnn/CloudFirewall/actions/workflows/test.yml)
 [![Composer installation](https://github.com/xaronnn/CloudFirewall/actions/workflows/package.yml/badge.svg)](https://github.com/xaronnn/CloudFirewall/actions/workflows/package.yml)
@@ -6,9 +6,31 @@
 [![PHP 8.5 and 8.6](https://img.shields.io/badge/PHP-8.5%20%7C%208.6-777BB4)](https://www.php.net/supported-versions.php)
 [![MIT](https://img.shields.io/badge/license-MIT-227855)](LICENSE)
 
-CloudFirewall gives PHP applications local input checks, session rate limiting and optional control over Cloudflare IP Access rules. Run it without credentials, or connect one Cloudflare zone to manage IPv4 and IPv6 rules and Under Attack mode.
+Protect PHP routes with session rate limits and input checks. Manage Cloudflare IP Access rules for IPv4 and IPv6, or install the standalone **WHMCS client area rate limiter**.
 
-[Install](#install) · [Inspect input](#inspect-input) · [Rate limiting](#session-rate-limiting) · [Cloudflare API](#cloudflare-api) · [Proxy setup](#client-ip-behind-cloudflare) · [Upgrade](#upgrade-from-0x)
+| Choose your installation | Runtime | Get started |
+| --- | --- | --- |
+| PHP library | PHP 8.5 or 8.6 · Composer 2 | [Install with Composer](#install) |
+| WHMCS addon | Self-hosted WHMCS 9.1 · PHP 8.2–8.4 | [Download the addon ZIP](https://github.com/xaronnn/CloudFirewall/releases/download/v2.0.1/CloudFirewall-WHMCS-2.0.0.zip) · [Setup](#whmcs-addon) |
+
+[Input checks](#inspect-input) · [Rate limiting](#session-rate-limiting) · [Cloudflare API](#cloudflare-api) · [Proxy setup](#client-ip-behind-cloudflare) · [Migration](#upgrade-from-0x)
+
+## WHMCS addon
+
+Monitor bursts of client area page views by session. In **Monitor** mode, review threshold events in the WHMCS Activity Log. **Enforce** returns HTTP 429 with a retry interval. **Off** pauses checks. The admin dashboard displays the effective policy and optional read-only Cloudflare Under Attack status.
+
+1. Download **CloudFirewall-WHMCS-2.0.0.zip** from [GitHub Releases](https://github.com/xaronnn/CloudFirewall/releases/tag/v2.0.1). Use the named asset. The automatic source archives contain the PHP library.
+2. Back up your installation. Deactivate any legacy addon and move its directory outside the web root before copying the new files.
+3. Extract the package locally and copy `modules/addons/cloudfirewall/` into the same path in your WHMCS staging installation.
+4. Go to **System Settings → Addon Modules**, activate CloudFirewall, grant access to the appropriate admin roles and save the configuration.
+5. Open **Addons → CloudFirewall**. Start in Monitor with logging enabled. The defaults allow 30 GET page views per session in 10 seconds, with a 30-second cooldown.
+
+For optional zone status, set `CLOUDFIREWALL_ZONE_ID` and `CLOUDFIREWALL_API_TOKEN` in the PHP runtime with Zone Settings Read permission. The addon needs no Composer installation and never changes remote firewall rules.
+
+> [!NOTE]
+> Only GET requests reaching the [ClientAreaPage hook](https://developers.whmcs.com/hooks-reference/client-area-interface/#clientareapage) with an active session before output count. This does not protect API endpoints or prevent work already done by WHMCS. The addon targets [WHMCS 9.1](https://docs.whmcs.com/9-1/installation-guide/system-requirements/). Tests used simulated WHMCS interfaces. Follow the included `INSTALL.md` and check login, checkout and rollback on staging.
+
+## PHP library
 
 | Task | Method | Effect |
 | --- | --- | --- |
@@ -20,6 +42,8 @@ CloudFirewall gives PHP applications local input checks, session rate limiting a
 | Manage incident settings | `securityLevel()`, `underAttack()` | Reads or changes the zone security level |
 
 ## Install
+
+The following sections cover the PHP library only.
 
 Requires PHP 8.5 or 8.6, Composer 2 and the curl, filter and session extensions. No third-party PHP runtime packages.
 
@@ -159,8 +183,6 @@ Only headers received from configured peers are used. A missing or invalid visit
 3. Start sessions explicitly if your own code relied on the old constructor. Global error handlers and branding headers are no longer installed.
 4. Review the new local-only defaults. For the old substring checks, call `$firewall->legacySignatures()` before inspection. These additional checks can flag ordinary apostrophes and words.
 5. Handle API exceptions and HTTP 429. Check proxy settings before enabling session binding.
-
-The [legacy WHMCS archive](https://github.com/xaronnn/CloudFirewall/blob/master/CloudFirewallWHMCS.rar) is separate from the Composer package. Its PHP 8.5 and 8.6 compatibility has not been verified.
 
 ## Development
 

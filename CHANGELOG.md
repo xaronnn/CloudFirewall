@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- Removed the legacy WHMCS archive from the source tree. The standalone WHMCS addon is distributed as a named release asset with its own version and installation guide.
+- Separated Composer and WHMCS setup instructions. The PHP library API is unchanged.
+
 ## 2.0.0
 
 The first modern PHP release after the 0.1.4.6 package. The old class reported an internal 1.x version. This major version marks the compatibility changes explicitly.
@@ -25,4 +30,4 @@ The first modern PHP release after the 0.1.4.6 package. The old class reported a
 - TLS peer and host validation, bounded connection times and credential handling.
 - IPv6 access rule target, nested input inspection and session address comparison across requests.
 
-The archived WHMCS integration and versions.json have their own lifecycle and are unchanged.
+The 2.0.0 Composer package excluded the historical WHMCS archive.
