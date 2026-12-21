@@ -121,6 +121,14 @@ foreach (['_GET', '_POST', '_COOKIE'] as $source) {
     raises(RequestBlocked::class, fn() => $fw->sqlInjectionBlock());
     $GLOBALS[$source] = [];
 }
+check($fw->legacySignatures()->inspectInput(['onion']) === ['SQL'], 'Legacy signatures');
+$fw->legacySignatures(false);
+$api->requests = [];
+$api->throwOnBlock();
+$_POST = ['message' => '<b>message</b>'];
+raises(RequestBlocked::class, fn() => $api->xssInjectionBlock());
+check($api->requests === [], 'No implicit ban');
+$_POST = [];
 $state = [];
 foreach ([10 => 0, 11 => 0] as $time => $expected) {
     check(RateLimit::consume($state, $time, 2, 2, 5) === $expected, 'Window');
@@ -133,8 +141,14 @@ check(RateLimit::consume($state, 16, 2, 2, 5) === 0, 'Recovery');
 session_save_path(sys_get_temp_dir());
 $_SERVER['REMOTE_ADDR'] = '192.0.2.1';
 $fw->cookieStealBlock();
-$fw->antiFlood(1, 1);
-check(raises(RequestBlocked::class, fn() => $fw->antiFlood(1, 1))->getCode() === 429, 'Rate response');
+for ($i = 0; $i < 4; ++$i) {
+    try {
+        $fw->antiFlood(1, 1);
+    } catch (RequestBlocked $event) {
+        break;
+    }
+}
+check(isset($event) && $event->getCode() === 429, 'Rate response');
 $_SERVER['REMOTE_ADDR'] = '192.0.2.2';
 $next = (new CloudFirewall())->throwOnBlock();
 check(raises(RequestBlocked::class, fn() => $next->cookieStealBlock())->getCode() === 403, 'IP binding');

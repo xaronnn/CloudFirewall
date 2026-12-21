@@ -7,6 +7,7 @@ namespace CF;
 class CloudFirewall extends CloudflareApi
 {
     private int|float $started;
+    private bool $legacy = false;
     private bool $debug = false;
     private bool $exceptions = false;
     private ClientIp $addresses;
@@ -19,6 +20,12 @@ class CloudFirewall extends CloudflareApi
         parent::__construct($email, $key, $zone);
         $this->started = hrtime(true);
         $this->addresses = new ClientIp();
+    }
+
+    public function legacySignatures(bool $enabled = true): static
+    {
+        $this->legacy = $enabled;
+        return $this;
     }
 
     public function trustCloudflare(array $ranges): static
@@ -95,6 +102,9 @@ class CloudFirewall extends CloudflareApi
 
     private function matches(string $type, string $value): bool
     {
+        if ($this->legacy && LegacySignatures::matches($type, $value)) {
+            return true;
+        }
         if ($type === 'XSS') {
             $value = str_replace('<3', ':heart:', $value);
             return $value !== strip_tags($value)

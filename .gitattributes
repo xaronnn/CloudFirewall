@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.php text eol=lf
+*.rar binary
+/CloudFirewallWHMCS.rar export-ignore
+/versions.json export-ignore
+/.github export-ignore
+/tests export-ignore
